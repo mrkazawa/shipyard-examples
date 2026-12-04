@@ -1,0 +1,19 @@
+{
+  "name": "shipyard-example-nextjs",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "start": "next start -p ${PORT:-3000} -H 0.0.0.0"
+  },
+  "dependencies": {
+    "mysql2": "3.24.6",
+    "next": "^16",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "typescript": "^5"
+  }
+}
