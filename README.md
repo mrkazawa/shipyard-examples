@@ -18,9 +18,9 @@ example in it, and a README that explains its files and what Shipyard needs.
 | Next.js (App Router, TypeScript) | `nextjs` | Node.js |
 | Vite + React (static site) | `vite` | Node.js |
 
-Every example serves `/`, and every one except Vite (a static site, which
-can't reach a database) serves `/db`: it runs one query on the project's
-database and answers HTTP 200 only if the query worked.
+Every example serves `/` and runs one query on the project's database: at
+`/db` (HTTP 200 only if the query worked), or on the page itself for
+Streamlit. Vite is a static site, so it has no database of its own.
 
 ## Use one
 
@@ -29,8 +29,8 @@ database and answers HTTP 200 only if the query worked.
    own (the files at the root of the repository, not in a subfolder).
 3. On Shipyard, create a project from your repository and choose the runtime
    in the table above.
-4. When the deploy finishes, open the app's address, then `/db` to check the
-   database is reachable.
+4. When the deploy finishes, open the app's address, and `/db` (Streamlit:
+   the page) to check the database is reachable.
 
 Then change the code: every push to your repository can be deployed again
 from the project's page.
