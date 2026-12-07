@@ -9,6 +9,7 @@ the database can't be reached).
 
 ```
 src/main.ts        the controller (/ and /db), the module, and the start; listens on $PORT, 0.0.0.0
+src/files.ts       /files: uploads kept across deploys, saved in SHIPYARD_FILES_DIR
 package.json       build (tsc) and start (node dist/main.js) scripts, and the dependencies
 package-lock.json  the exact version of every package; Shipyard installs from it
 tsconfig.json      TypeScript settings: compiles src/ to dist/, with decorators on
@@ -28,6 +29,17 @@ A real Nest project splits the controller and module into their own files
   `DB_*` variables; `mysql2.createPool(process.env.DATABASE_URL)` is all it takes.
 - Node version: the current LTS unless `package.json` has `engines.node` or
   the repository has `.nvmrc` / `.node-version` (22, 24 or 26).
+
+## Files kept across deploys
+
+Shipyard rebuilds the app from git on every deploy, so a file it writes
+anywhere in its own folder is gone at the next one. Each project has its
+own disk for files that must stay (uploads, generated PDFs): Shipyard
+mounts it at the folder in `SHIPYARD_FILES_DIR` (`/data`), 1 GiB by
+default, backed up daily. `src/files.ts` saves there, under `uploads/`, and
+falls back to `./data` when run locally.
+
+`/files` (`FilesController`) shows an upload form and the files saved so far; `/files/<name>` downloads one. The form upload is read by `FileInterceptor`, which comes with `@nestjs/platform-express`.
 
 ## Run it locally
 

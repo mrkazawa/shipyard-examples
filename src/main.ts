@@ -4,6 +4,7 @@ import "reflect-metadata";
 import { Controller, Get, Header, Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import mysql, { RowDataPacket } from "mysql2/promise";
+import { FilesController } from "./files";
 
 const DEFAULT_PORT = 3000;
 
@@ -14,7 +15,10 @@ class AppController {
   @Get()
   @Header("Content-Type", "text/html")
   home(): string {
-    return "<h1>NestJS on Shipyard</h1><p>The database check is at <a href='/db'>/db</a>.</p>";
+    return (
+      "<h1>NestJS on Shipyard</h1><p>The database check is at <a href='/db'>/db</a>," +
+      " uploads kept across deploys at <a href='/files'>/files</a>.</p>"
+    );
   }
 
   // A failing query throws, and Nest answers 500.
@@ -25,7 +29,7 @@ class AppController {
   }
 }
 
-@Module({ controllers: [AppController] })
+@Module({ controllers: [AppController, FilesController] })
 class AppModule {}
 
 async function main(): Promise<void> {
