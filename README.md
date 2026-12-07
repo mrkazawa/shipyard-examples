@@ -22,6 +22,13 @@ Every example serves `/` and runs one query on the project's database: at
 `/db` (HTTP 200 only if the query worked), or on the page itself for
 Streamlit. Vite is a static site, so it has no database of its own.
 
+Every example with a server also keeps uploads across deploys, at `/files`
+(Streamlit: an uploader on the page). Shipyard rebuilds the app from git on
+every deploy, so only one folder keeps what the app writes: the project's
+own disk, 1 GiB and backed up daily, at `SHIPYARD_FILES_DIR` (`/data`;
+`storage/app` for Laravel, so `Storage::` saves there). Each README's
+*Files kept across deploys* says how its framework uses it.
+
 ## Use one
 
 1. On GitHub, switch to the example's branch, then **Code > Download ZIP**.
