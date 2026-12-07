@@ -9,6 +9,7 @@ the database can't be reached).
 
 ```
 app.py            the dashboard; `server = app.server` is the Flask app gunicorn runs, and /db is a route on it
+files.py          uploads kept across deploys: saved in SHIPYARD_FILES_DIR
 db.py             connects with the DB_* variables Shipyard injects; runs SELECT VERSION()
 Procfile          how Shipyard starts it: gunicorn app:server on $PORT
 requirements.txt  every package, pinned (dash, pandas, gunicorn, pymysql and their dependencies)
@@ -23,6 +24,17 @@ requirements.txt  every package, pinned (dash, pandas, gunicorn, pymysql and the
 - The database: Shipyard sets `DB_HOST`, `DB_PORT`, `DB_DATABASE`,
   `DB_USERNAME`, `DB_PASSWORD` (and `DATABASE_URL`). `db.py` reads them.
 - Python version: 3.13 unless you add a `.python-version` file (3.11 to 3.14).
+
+## Files kept across deploys
+
+Shipyard rebuilds the app from git on every deploy, so a file it writes
+anywhere in its own folder is gone at the next one. Each project has its
+own disk for files that must stay (uploads, generated PDFs): Shipyard
+mounts it at the folder in `SHIPYARD_FILES_DIR` (`/data`), 1 GiB by
+default, backed up daily. `files.py` saves there, under `uploads/`, and
+falls back to `./data` when run locally.
+
+`/files` (a Flask route on `app.server`) shows an upload form and the files saved so far; `/files/<name>` downloads one.
 
 ## Run it locally
 
