@@ -7,6 +7,6 @@
     </head>
     <body>
         <h1>Laravel on Shipyard</h1>
-        <p>Laravel {{ app()->version() }}. The database check is at <a href="/db">/db</a>.</p>
+        <p>Laravel {{ app()->version() }}. The database check is at <a href="/db">/db</a>, uploads kept across deploys at <a href="/files">/files</a>.</p>
     </body>
 </html>

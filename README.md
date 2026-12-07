@@ -3,7 +3,8 @@
 The stock Laravel 11 skeleton, with two routes, that deploys on Shipyard with
 the **Laravel (PHP)** runtime. `/` is a short page; `/db` runs one query on
 the default database connection and answers `{"ok": true, "version": "..."}`
-(HTTP 500 if the database can't be reached).
+(HTTP 500 if the database can't be reached); `/files` keeps uploads across
+deploys.
 
 ## Files
 
@@ -11,8 +12,10 @@ Only the files this example changed or Shipyard cares about; the rest is the
 skeleton from `composer create-project laravel/laravel:^11`.
 
 ```
-routes/web.php                     the / and /db routes
+routes/web.php                     the /, /db and /files routes
 resources/views/welcome.blade.php  the / page
+app/Http/Controllers/FileController.php  /files: uploads saved with Storage::, kept across deploys
+resources/views/files.blade.php    the /files page: the upload form and the saved files
 composer.json                      PHP and Laravel versions ("php": "^8.2" picks the PHP version)
 composer.lock                      the exact version of every PHP package; required for Laravel 11
 artisan                            Laravel's command line (Railpack runs `artisan migrate` with it)
@@ -33,6 +36,25 @@ package.json, vite.config.js       the front-end build (npm run build -> public/
   reads by itself. Keep `.env` out of git (`.gitignore` already does).
 - On every start Railpack runs `php artisan migrate --force`, then serves
   the app with FrankenPHP: a broken migration stops the app from starting.
+
+## Files kept across deploys
+
+Shipyard rebuilds the app from git on every deploy, so a file the app
+writes into `resources/`, `public/` or anywhere else in its folder is gone
+at the next one. Each project has its own disk for files that must stay
+(uploads, generated PDFs), 1 GiB by default and backed up daily, and
+Shipyard mounts it at **`storage/app`**. Laravel's own disks already live
+there, so the usual code needs no change:
+
+- `Storage::put(...)`, `$request->file('file')->store('uploads')`, or
+  `storage_path('app/private/...')`: the `local` disk (`storage/app/private`).
+- `Storage::disk('public')->put(...)`: the `public` disk
+  (`storage/app/public`), served at `/storage/...`; Shipyard's start script
+  runs `php artisan storage:link` for you.
+
+`/files` (`FileController`) shows an upload form and the files saved so far,
+with `storeAs` and `Storage::download`. `SHIPYARD_FILES_DIR` holds the
+folder's path (`/app/storage/app`), if code outside Laravel needs it.
 
 ## Run it locally
 
