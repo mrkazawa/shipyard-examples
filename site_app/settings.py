@@ -16,7 +16,10 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "local-only-not-secret")
 DEBUG = False
 ALLOWED_HOSTS = ["*"]
 INSTALLED_APPS = ["django.contrib.contenttypes", "django.contrib.auth"]
-MIDDLEWARE = ["django.middleware.common.CommonMiddleware"]
+# CSRF: the /files upload form carries a token, so another site can't post to it.
+MIDDLEWARE = ["django.middleware.common.CommonMiddleware", "django.middleware.csrf.CsrfViewMiddleware"]
+# The site's own address, which Shipyard sets: Django checks a form's Origin against it.
+CSRF_TRUSTED_ORIGINS = [os.environ["APP_URL"]] if os.environ.get("APP_URL") else []
 ROOT_URLCONF = "site_app.urls"
 WSGI_APPLICATION = "site_app.wsgi.application"
 DATABASES = {
