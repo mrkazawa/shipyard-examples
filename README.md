@@ -8,6 +8,8 @@ database and shows its version, or why it couldn't reach it.
 
 ```
 app.py            the dashboard: a script of st. calls (st.title, st.line_chart, ...)
+files.py          uploads kept across deploys: saved in SHIPYARD_FILES_DIR
+.streamlit/config.toml  the largest upload: 10 MB
 db.py             connects with the DB_* variables Shipyard injects; runs SELECT VERSION()
 Procfile          how Shipyard starts it: streamlit run app.py on $PORT and 0.0.0.0
 requirements.txt  every package, pinned (streamlit, pandas, pymysql and their dependencies)
@@ -22,6 +24,17 @@ requirements.txt  every package, pinned (streamlit, pandas, pymysql and their de
 - The database: Shipyard sets `DB_HOST`, `DB_PORT`, `DB_DATABASE`,
   `DB_USERNAME`, `DB_PASSWORD` (and `DATABASE_URL`). `db.py` reads them.
 - Python version: 3.13 unless you add a `.python-version` file (3.11 to 3.14).
+
+## Files kept across deploys
+
+Shipyard rebuilds the app from git on every deploy, so a file it writes
+anywhere in its own folder is gone at the next one. Each project has its
+own disk for files that must stay (uploads, generated PDFs): Shipyard
+mounts it at the folder in `SHIPYARD_FILES_DIR` (`/data`), 1 GiB by
+default, backed up daily. `files.py` saves there, under `uploads/`, and
+falls back to `./data` when run locally.
+
+The page's *Files on Shipyard* section has an `st.file_uploader`; what it receives is saved, and each saved file gets a download button. `.streamlit/config.toml` caps an upload at 10 MB.
 
 ## Run it locally
 
