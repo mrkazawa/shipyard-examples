@@ -32,6 +32,14 @@ database**: the credentials would have to be in the page for everyone to
 read. To use the database, put the queries in a server (Express, NestJS or
 Next.js; see those examples) and call it from the React app with `fetch`.
 
+## Saving files
+
+Nor can it keep files: there is no server to send an upload to, only files
+served as they were built. Each Shipyard project has its own disk for
+uploads, kept across deploys (`SHIPYARD_FILES_DIR`), but only a server can
+write to it. Upload to a server (the Express, NestJS or Next.js example
+each has a `/files` page) and link to what it saved.
+
 ## Run it locally
 
 ```bash
