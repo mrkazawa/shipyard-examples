@@ -1,3 +1,6 @@
 node_modules
 .next
 next-env.d.ts
+
+# Local runs save uploads here (files.py and the like); on Shipyard they go to SHIPYARD_FILES_DIR.
+data/
