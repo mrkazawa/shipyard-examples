@@ -6,14 +6,15 @@
     "start": "next start -p ${PORT:-3000} -H 0.0.0.0"
   },
   "dependencies": {
-    "mysql2": "3.24.6",
-    "next": "^16",
-    "react": "^19",
-    "react-dom": "^19"
+    "mysql2": "3.27.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "redis": "6.4.0"
   },
   "devDependencies": {
-    "@types/node": "^24",
-    "@types/react": "^19",
-    "typescript": "^5"
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "typescript": "5.9.3"
   }
 }
