@@ -46,9 +46,7 @@ packaging==26.4
     #   altair
     #   streamlit
 pandas==3.1.1
-    # via
-    #   -r requirements.in
-    #   streamlit
+    # via streamlit
 pillow==13.0.0
     # via streamlit
 protobuf==7.36.2
@@ -63,6 +61,8 @@ python-dateutil==4.0.0
     # via pandas
 python-multipart==0.0.34
     # via streamlit
+redis==8.2.1
+    # via -r requirements.in
 referencing==0.37.0
     # via
     #   jsonschema
