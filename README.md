@@ -1,8 +1,9 @@
 # Shipyard examples
 
-Small, working apps that show how a project for each framework is laid out
-so it deploys on Shipyard. Each example is its own branch, with only that
-example in it, and a README that explains its files and what Shipyard needs.
+One small notes app, written in each framework Shipyard supports. It uses
+everything a Shipyard project has, so reading one example shows what your
+own app can do there. Each example is its own branch, with only that
+example in it and a README that walks through every feature.
 
 | Example | Branch | Shipyard runtime |
 |---|---|---|
@@ -18,16 +19,24 @@ example in it, and a README that explains its files and what Shipyard needs.
 | Next.js (App Router, TypeScript) | `nextjs` | Node.js |
 | Vite + React (static site) | `vite` | Node.js |
 
-Every example serves `/` and runs one query on the project's database: at
-`/db` (HTTP 200 only if the query worked), or on the page itself for
-Streamlit. Vite is a static site, so it has no database of its own.
+## What every example shows
 
-Every example with a server also keeps uploads across deploys, at `/files`
-(Streamlit: an uploader on the page). Shipyard rebuilds the app from git on
-every deploy, so only one folder keeps what the app writes: the project's
-own disk, 1 GiB and backed up daily, at `SHIPYARD_FILES_DIR` (`/data`;
-`storage/app` for Laravel, so `Storage::` saves there). Each README's
-*Files kept across deploys* says how its framework uses it.
+| A project has | In the example |
+|---|---|
+| An HTTPS address, and a deploy on every push | the app listens on `$PORT` |
+| A database (MariaDB) | notes, saved at `/notes`; `/db` checks the connection |
+| Files kept across deploys | uploads at `/files`, saved in `SHIPYARD_FILES_DIR` |
+| Your own variables | `GREETING`, shown on the home page |
+| A health check | `/up` |
+| Logs, kept 14 days | a line for every note, file and export |
+| A command, run once | a seed command that adds sample notes |
+| A command on a schedule | a prune command that removes old exports |
+| A background worker | writes each queued export to a CSV file |
+| Redis | a visit counter on the home page |
+
+Streamlit shows the same on one page instead of routes. Vite is a static
+site with no server of its own: its README says which of these it has (a
+variable read at build) and where to get the rest.
 
 ## Use one
 
@@ -36,8 +45,8 @@ own disk, 1 GiB and backed up daily, at `SHIPYARD_FILES_DIR` (`/data`;
    own (the files at the root of the repository, not in a subfolder).
 3. On Shipyard, create a project from your repository and choose the runtime
    in the table above.
-4. When the deploy finishes, open the app's address, and `/db` (Streamlit:
-   the page) to check the database is reachable.
+4. When the deploy finishes, open the app's address and follow *Try each
+   one* in the example's README.
 
 Then change the code: every push to your repository can be deployed again
 from the project's page.
