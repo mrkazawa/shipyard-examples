@@ -1,0 +1,19 @@
+{% extends "notes/base.html" %}
+{% block content %}
+<h1>Exports</h1>
+<p>The worker writes the notes to a CSV file. Without one, exports stay queued.</p>
+<form method="post" action="{% url 'exports' %}">
+  {% csrf_token %}
+  <button>Export the notes</button>
+</form>
+<table>
+  <tr><th>#</th><th>Status</th><th>File</th></tr>
+  {% for export in exports %}
+  <tr>
+    <td>{{ export.id }}</td>
+    <td>{{ export.status }}</td>
+    <td>{% if export.file %}<a href="{% url 'download' export.file %}">{{ export.file }}</a>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

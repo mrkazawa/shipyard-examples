@@ -1,0 +1,16 @@
+{% extends "notes/base.html" %}
+{% block content %}
+<h1>Notes</h1>
+<form method="post" action="{% url 'notes' %}">
+  {% csrf_token %}
+  {{ form.body }} <button>Add</button>
+  {{ form.body.errors }}
+</form>
+<ul>
+  {% for note in notes %}
+  <li>{{ note.body }} <small>{{ note.created_at|date:"Y-m-d H:i" }}</small></li>
+  {% empty %}
+  <li>No notes yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

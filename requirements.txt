@@ -6,5 +6,7 @@ gunicorn==27.0.1
     # via -r requirements.in
 pymysql==1.2.4
     # via -r requirements.in
+redis==8.2.1
+    # via -r requirements.in
 sqlparse==0.6.1
     # via django

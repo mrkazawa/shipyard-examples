@@ -1,0 +1,13 @@
+{% extends "notes/base.html" %}
+{% block content %}
+<h1>Django on Shipyard</h1>
+<p>{{ greeting }}</p>
+{# What the project has, each line a live answer from it. #}
+<ul>
+  <li>Database: <a href="{% url 'notes' %}">{{ notes }} notes</a> (<a href="{% url 'database' %}">/db</a> checks it)</li>
+  <li>Files kept across deploys: <a href="{% url 'files' %}">{{ files }} files</a></li>
+  <li>Background worker: <a href="{% url 'exports' %}">{{ queued }} exports waiting</a></li>
+  <li>Redis: {% if visits is None %}not added (Settings &gt; Redis, then Restart){% else %}opened {{ visits }} times{% endif %}</li>
+  <li>Health check: <a href="{% url 'up' %}">/up</a></li>
+</ul>
+{% endblock %}

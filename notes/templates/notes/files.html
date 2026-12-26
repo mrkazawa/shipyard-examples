@@ -1,0 +1,16 @@
+{% extends "notes/base.html" %}
+{% block content %}
+<h1>Files</h1>
+<p>Saved in <code>{{ folder }}</code>, on the project's own disk.</p>
+<form method="post" action="{% url 'files' %}" enctype="multipart/form-data">
+  {% csrf_token %}
+  <input type="file" name="file" required> <button>Upload</button>
+</form>
+<ul>
+  {% for name, size in files %}
+  <li><a href="{% url 'download' name %}">{{ name }}</a> ({{ size }} bytes)</li>
+  {% empty %}
+  <li>No files yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
