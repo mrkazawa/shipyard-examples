@@ -2,22 +2,19 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Note;
 use Illuminate\Database\Seeder;
 
+/** On Shipyard: Logs > Run a command, `php artisan db:seed --force`. */
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
+    private const SAMPLES = ['Deployed on Shipyard.', "Rows live in the project's database.", 'A redeploy keeps them.'];
+
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        foreach (self::SAMPLES as $body) {
+            Note::create(['body' => $body]);
+        }
+        $this->command->info(sprintf('seed: added %d notes', count(self::SAMPLES)));
     }
 }

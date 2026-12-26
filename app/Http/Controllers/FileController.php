@@ -4,49 +4,55 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Uploads kept across deploys. Shipyard mounts the project's own disk at
- * storage/app, so Laravel's `local` disk (storage/app/private) and `public`
- * disk (storage/app/public) both live on it: Storage:: calls need no
- * change. Anything written elsewhere (resources/, public/) is gone at the
- * next deploy, when the app is rebuilt from git.
+ * storage/app, so every disk in config/filesystems.php that lives there
+ * (`local`, `public`, and this example's `uploads`) is kept: Storage:: calls
+ * need no change. Anything written elsewhere (resources/, public/) is gone
+ * at the next deploy, when the app is rebuilt from git.
  */
 class FileController extends Controller
 {
-    private const FOLDER = 'uploads';
-
-    private const MAX_UPLOAD_KIB = 10240; // 10 MiB a file; the whole disk is 1 GiB
+    private const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MiB a file; the whole disk is 1 GiB
 
     private const NAME_LIMIT = 100;
 
     public function index(): View
     {
-        $files = collect(Storage::files(self::FOLDER))
-            ->map(fn (string $path) => ['name' => basename($path), 'size' => Storage::size($path)])
-            ->sortBy('name');
+        $uploads = Storage::disk('uploads');
+        $files = collect($uploads->files())
+            ->map(fn (string $name) => ['name' => $name, 'size' => $uploads->size($name)]);
 
-        return view('files', ['files' => $files, 'folder' => Storage::path(self::FOLDER)]);
+        return view('files', ['files' => $files, 'folder' => $uploads->path('')]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $request->validate(['file' => ['required', 'file', 'max:'.self::MAX_UPLOAD_KIB]]);
         $upload = $request->file('file');
-        $upload->storeAs(self::FOLDER, $this->safeName($upload->getClientOriginalName()));
+        abort_unless($upload?->isValid() ?? false, 400, 'Choose a file.');
+        abort_if($upload->getSize() > self::MAX_UPLOAD_BYTES, 413, 'A file may be 10 MiB at most.');
+
+        $name = $this->safeName($upload->getClientOriginalName());
+        $upload->storeAs('', $name, 'uploads');
+        Log::info("file {$name} saved");
 
         return redirect('/files', 303);
     }
 
     public function show(string $name): StreamedResponse
     {
-        $path = self::FOLDER.'/'.$name;
-        abort_unless($name === $this->safeName($name) && Storage::exists($path), 404);
+        $uploads = Storage::disk('uploads');
+        if ($name !== $this->safeName($name) || ! $uploads->exists($name)) {
+            Log::warning("no file called {$name}");
+            abort(404);
+        }
 
-        return Storage::download($path);
+        return $uploads->download($name);
     }
 
     /** The uploaded name, reduced to one that stays in the folder: no folders, no leading dot. */

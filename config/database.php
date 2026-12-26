@@ -157,6 +157,9 @@ return [
             'password' => env('REDIS_PASSWORD'),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_DB', '0'),
+            // Seconds: a Redis that is down fails fast, and the page goes on without it.
+            'timeout' => 2,
+            'read_timeout' => 2,
         ],
 
         'cache' => [
@@ -166,6 +169,9 @@ return [
             'password' => env('REDIS_PASSWORD'),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_CACHE_DB', '1'),
+            // Seconds: a Redis that is down fails fast, and the page goes on without it.
+            'timeout' => 2,
+            'read_timeout' => 2,
         ],
 
     ],

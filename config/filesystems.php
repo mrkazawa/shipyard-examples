@@ -38,6 +38,14 @@ return [
             'report' => false,
         ],
 
+        // The example's uploads and exports. `throw`: a write that fails (a
+        // full disk) is an error, not a silent `false`.
+        'uploads' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/uploads'),
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

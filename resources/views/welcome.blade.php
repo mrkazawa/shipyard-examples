@@ -1,12 +1,14 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Laravel on Shipyard</title>
-    </head>
-    <body>
-        <h1>Laravel on Shipyard</h1>
-        <p>Laravel {{ app()->version() }}. The database check is at <a href="/db">/db</a>, uploads kept across deploys at <a href="/files">/files</a>.</p>
-    </body>
-</html>
+<x-layout title="Laravel on Shipyard">
+    <p>{{ $greeting }}</p>
+    <ul>
+        <li>Database: <a href="/notes">{{ $notes }} notes</a> (<a href="/db">/db</a> checks it)</li>
+        <li>Files kept across deploys: <a href="/files">{{ $files }} files</a></li>
+        <li>Background worker: <a href="/exports">{{ $waiting }} exports waiting</a></li>
+        @if ($visits === null)
+            <li>Redis: not added (Settings &gt; Redis, then Restart)</li>
+        @else
+            <li>Redis: opened {{ $visits }} times</li>
+        @endif
+        <li>Health check: <a href="/up">/up</a></li>
+    </ul>
+</x-layout>

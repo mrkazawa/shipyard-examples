@@ -17,6 +17,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Greeting
+    |--------------------------------------------------------------------------
+    |
+    | The example's own variable, shown on the home page. On Shipyard, set
+    | GREETING in the Variables tab, then Restart. Read your own variables
+    | here with env(), and everywhere else with config('app.greeting').
+    |
+    */
+
+    'greeting' => env('GREETING', 'Hello from Laravel.'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |
