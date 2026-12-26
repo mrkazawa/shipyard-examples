@@ -21,8 +21,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | The example's own variable, shown on the home page. On Shipyard, set
-    | GREETING in the Variables tab, then Restart. Read your own variables
-    | here with env(), and everywhere else with config('app.greeting').
+    | GREETING in the Variables tab, then Redeploy: this file is cached when
+    | the app is built. Read your own variables here with env(), and
+    | everywhere else with config('app.greeting').
     |
     */
 

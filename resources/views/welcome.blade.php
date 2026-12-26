@@ -5,7 +5,7 @@
         <li>Files kept across deploys: <a href="/files">{{ $files }} files</a></li>
         <li>Background worker: <a href="/exports">{{ $waiting }} exports waiting</a></li>
         @if ($visits === null)
-            <li>Redis: not added (Settings &gt; Redis, then Restart)</li>
+            <li>Redis: not added (Settings &gt; Redis, then Redeploy)</li>
         @else
             <li>Redis: opened {{ $visits }} times</li>
         @endif

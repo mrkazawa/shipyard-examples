@@ -29,8 +29,9 @@ answer from each feature.
 2. **Files.** Upload one at `/files`, press Redeploy, and it is still
    there: `Storage::` saves under `storage/app`, the only folder a deploy
    keeps.
-3. **Variables.** Add `GREETING=Halo!` in Variables, Save, then Restart.
-   The home page says it.
+3. **Variables.** Add `GREETING=Halo!` in Variables, Save, then
+   **Redeploy**. The home page says it. Laravel caches its configuration
+   when the app is built, so a Restart alone brings no new variable.
 4. **Health check.** Set Settings > Health check to `/up`. Shipyard asks
    that path before a new version takes over, and restarts an app that
    stops answering it, so it does no slow work.
@@ -46,7 +47,7 @@ answer from each feature.
    whatever is due: here `exports:prune`, every day at 02:00 Jakarta time,
    which removes exports older than a week. A new entry in
    `routes/console.php` needs no new task on Shipyard.
-8. **Redis.** Settings > Add Redis, then Restart. The home page counts
+8. **Redis.** Settings > Add Redis, then Redeploy. The home page counts
    its visits in it (`REDIS_URL`). To move Laravel's cache, queue and
    sessions there too, add `CACHE_STORE=redis`, `QUEUE_CONNECTION=redis`
    and `SESSION_DRIVER=redis` in Variables. Until then they use the

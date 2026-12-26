@@ -16,7 +16,7 @@ class HomeController extends Controller
     public function __invoke(): View
     {
         return view('welcome', [
-            // Your own variable: set GREETING in the Variables tab, then Restart (config/app.php).
+            // Your own variable: set GREETING in the Variables tab, then Redeploy (config/app.php).
             'greeting' => config('app.greeting'),
             'notes' => Note::count(),
             'files' => count(Storage::disk('uploads')->files()),
