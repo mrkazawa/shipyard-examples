@@ -20,9 +20,11 @@ pydantic==2.14.4
     # via fastapi
 pydantic-core==2.50.5
     # via pydantic
+pymysql==1.2.4
+    # via -r requirements.in
 python-multipart==0.0.34
     # via -r requirements.in
-pymysql==1.2.4
+redis==8.2.1
     # via -r requirements.in
 starlette==1.10.0
     # via fastapi
