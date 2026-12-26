@@ -120,6 +120,8 @@ pyyaml==6.0.4
     # via
     #   gradio
     #   huggingface-hub
+redis==8.2.1
+    # via -r requirements.in
 rich==15.0.0
     # via typer
 safehttpx==0.1.7
