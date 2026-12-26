@@ -1,2 +1,4 @@
 node_modules
 dist
+# tsc -b (the build script) leaves its cache here
+*.tsbuildinfo
