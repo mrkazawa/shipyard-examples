@@ -6,7 +6,6 @@ written anywhere else is gone when the app is rebuilt from git. Run
 locally, the files go to ./data instead.
 """
 
-import html
 import os
 import re
 from pathlib import Path
@@ -47,17 +46,7 @@ def stored_path(name: str) -> Path | None:
     return path if path.is_file() else None
 
 
-def files_page(form_fields: str = "") -> str:
-    """The /files page: an upload form and the files saved so far.
-    `form_fields` carries a framework's CSRF token, if it needs one."""
-    rows = "".join(
-        f"<li><a href='/files/{html.escape(name)}'>{html.escape(name)}</a> ({size} bytes)</li>"
-        for name, size in saved_files()
-    )
-    return (
-        "<h1>Files on Shipyard</h1>"
-        f"<p>Saved in <code>{html.escape(str(UPLOADS))}</code>, on the project's own disk: kept across deploys.</p>"
-        "<form method='post' action='/files' enctype='multipart/form-data'>"
-        f"{form_fields}<input type='file' name='file' required> <button>Upload</button></form>"
-        f"<ul>{rows or '<li>No files yet.</li>'}</ul>"
-    )
+def delete(name: str) -> None:
+    path = stored_path(name)
+    if path is not None:
+        path.unlink()

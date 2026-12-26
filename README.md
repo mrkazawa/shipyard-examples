@@ -1,17 +1,78 @@
 # Flask on Shipyard
 
-A minimal Flask app that deploys on Shipyard with the **Python** runtime.
-`/` is a short page; `/db` runs one query on your project's database and
-answers `{"ok": true, "version": "..."}` (HTTP 500 if the database can't be reached).
+A small notes app that uses everything a Shipyard project has. Deploy it
+with the **Python** runtime, then open the file named beside each feature.
+
+| A project has | On Shipyard | In this example |
+|---|---|---|
+| An HTTPS address, and a deploy on every push | the project's header | `main.py`: `app`, which gunicorn serves on `$PORT` |
+| A database (MariaDB) | Overview, Open in Adminer | `db.py`; `/notes`, `/db` |
+| Files kept across deploys | Overview | `files.py`; `/files` |
+| Your own variables | Variables | `GREETING`, read in `main.py` |
+| A health check | Settings > Health check | `/up` in `main.py` |
+| Logs, kept 14 days | Logs | the `log.info(...)` lines |
+| A command, run once | Logs > Run a command | `python tasks.py seed` |
+| A command on a schedule | Tasks > Scheduled tasks | `python tasks.py prune` |
+| A background worker | Tasks > Background worker | `python worker.py`; `/exports` |
+| Redis | Settings > Redis | `cache.py`: the visit counter on `/` |
+
+## Try each one
+
+After the first deploy, open the app's address. Its home page shows a live
+answer from each feature.
+
+1. **Database.** Add a note at `/notes`. Overview > Open in Adminer shows
+   it in the `notes` table. The app made the table itself at its start
+   (`db.migrate()`).
+2. **Files.** Upload one at `/files`, press Redeploy, and it is still
+   there: `files.py` saves in `SHIPYARD_FILES_DIR`, the only folder a
+   deploy keeps.
+3. **Variables.** Add `GREETING=Halo!` in Variables, Save, then Restart.
+   The home page says it.
+4. **Health check.** Set Settings > Health check to `/up`. Shipyard asks
+   that path before a new version takes over, and restarts an app that
+   stops answering it, so it does no slow work.
+5. **Run a command.** Logs > Run a command: `python tasks.py seed` adds
+   three notes and prints what it did.
+6. **Worker.** Press Export the notes at `/exports`: it stays `queued`.
+   Save `python worker.py` in Tasks > Background worker; within a minute
+   the export is `done` and its CSV is on `/files`. The worker's lines
+   are in Logs.
+7. **Scheduled task.** Tasks > Scheduled tasks: `python tasks.py prune`,
+   every day at 02:00 (`0 2 * * *`, Jakarta time), removes exports older
+   than a week.
+8. **Redis.** Settings > Add Redis, then Restart. The home page counts
+   its visits in it (`REDIS_URL`).
+
+Deployments lists every build, with Roll back on the last three. A commit
+that doesn't build, or doesn't start, never replaces the version that runs.
+
+## Limits to design for
+
+| | Default |
+|---|---|
+| CPU | 1 |
+| Memory | 1 GiB: an app that takes more is restarted |
+| Database | 1 GiB, 20 connections at once |
+| Files disk | 1 GiB; `files.py` takes 10 MiB a file |
+| Redis | 96 MB; not backed up |
+| Requests | 200 a second, then HTTP 429 |
+| A command | 90 seconds; a scheduled task 10 minutes |
+| Scheduled tasks | 5, at most once a minute |
+| Worker | one command per project |
 
 ## Files
 
 ```
-main.py           the app: `app = Flask(...)` with the / and /db routes
-files.py          uploads kept across deploys: saved in SHIPYARD_FILES_DIR
-db.py             connects with the DB_* variables Shipyard injects; runs SELECT VERSION()
-requirements.txt  every package, pinned (flask, gunicorn, pymysql and their dependencies)
-.gitignore        keeps __pycache__ and a local .venv out of git
+main.py           the routes: `app = Flask(...)`
+db.py             the database: connects with the DB_* variables, creates the tables
+files.py          uploads, saved in SHIPYARD_FILES_DIR
+cache.py          Redis through REDIS_URL, when the project has one
+worker.py         the background worker: writes each queued export
+tasks.py          the commands: seed, prune
+pages.py          the HTML of each page
+requirements.txt  every package, pinned (flask, gunicorn, pymysql, redis and what they need)
+.gitignore        keeps __pycache__, a local .venv and local uploads out of git
 ```
 
 ## What Shipyard needs
@@ -19,20 +80,17 @@ requirements.txt  every package, pinned (flask, gunicorn, pymysql and their depe
 - `requirements.txt` at the root of the repository.
 - `main.py` with an `app` object, and `gunicorn` in requirements.txt:
   Railpack then starts the app with gunicorn (`main:app`) on `$PORT`.
-- The database: Shipyard sets `DB_HOST`, `DB_PORT`, `DB_DATABASE`,
-  `DB_USERNAME`, `DB_PASSWORD` (and `DATABASE_URL`). `db.py` reads them.
 - Python version: 3.13 unless you add a `.python-version` file (3.11 to 3.14).
 
-## Files kept across deploys
+Shipyard sets these, and the app only reads them:
 
-Shipyard rebuilds the app from git on every deploy, so a file it writes
-anywhere in its own folder is gone at the next one. Each project has its
-own disk for files that must stay (uploads, generated PDFs): Shipyard
-mounts it at the folder in `SHIPYARD_FILES_DIR` (`/data`), 1 GiB by
-default, backed up daily. `files.py` saves there, under `uploads/`, and
-falls back to `./data` when run locally.
-
-`/files` shows an upload form and the files saved so far; `/files/<name>` downloads one.
+| Variable | Holds |
+|---|---|
+| `PORT` | the port to listen on |
+| `APP_URL` | the app's own address |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DATABASE_URL` | the project's database |
+| `SHIPYARD_FILES_DIR` | the folder kept across deploys (`/data`) |
+| `REDIS_URL`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | the project's Redis, once added |
 
 ## Run it locally
 
@@ -40,6 +98,8 @@ falls back to `./data` when run locally.
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 flask --app main run            # http://127.0.0.1:5000
+python worker.py                # in a second terminal
 ```
 
-`/db` needs a MySQL or MariaDB server: export the `DB_*` variables first.
+It needs a MySQL or MariaDB server: export the `DB_*` variables first.
+Without `REDIS_URL` the visit counter is off, and uploads go to `./data`.
